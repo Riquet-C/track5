@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { AlbumProgress } from '../composables/useHomeProgress'
+import { formatShortScore } from '../lib/format'
+
+const props = defineProps<{ album: AlbumProgress }>()
+
+const PERCENT = 100
+
+const badge = computed(() => {
+  if (props.album.status === 'done' && props.album.score !== null) {
+    return `${formatShortScore(props.album.score)} pts`
+  }
+  return props.album.status === 'in-progress' ? 'En cours' : 'À découvrir'
+})
+const meta = computed(() => {
+  const { status, ratedCount, trackCount } = props.album
+  if (status === 'done') {
+    return `Terminé · ${trackCount} chansons`
+  }
+  return status === 'in-progress' ? `${ratedCount} / ${trackCount} notées` : `${trackCount} chansons`
+})
+const progressPercent = computed(() => (props.album.ratedCount / props.album.trackCount) * PERCENT)
+</script>
+
+<template>
+  <RouterLink :to="{ name: 'album', params: { albumId: album.albumId } }" class="album-tile" :class="`is-${album.status}`">
+    <span class="cover">
+      <img :src="album.coverUrl" alt="" width="300" height="300" loading="lazy" />
+      <span class="badge">{{ badge }}</span>
+    </span>
+    <span class="title">{{ album.title }}</span>
+    <span class="progress" aria-hidden="true"><span :style="{ width: `${progressPercent}%` }" /></span>
+    <span class="meta">{{ meta }}</span>
+  </RouterLink>
+</template>
+
+<style scoped>
+.album-tile {
+  display: grid;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.cover {
+  position: relative;
+  display: block;
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.album-tile:hover .cover img {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 35%);
+}
+
+.album-tile:focus-visible {
+  outline: none;
+}
+
+.album-tile:focus-visible .cover img {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(38 38 40 / 88%);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.is-done .badge {
+  color: var(--neon-text);
+}
+
+.title {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.progress {
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+}
+
+.is-done .progress span {
+  background: var(--neon);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+</style>

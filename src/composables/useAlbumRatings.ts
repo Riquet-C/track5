@@ -143,5 +143,5 @@ export function useAlbumRatings(albumId: number, userId: string) {
     return totalPoints / tracks.length
   })
 
-  return { album, ratings, top10Count, loadError, saveError, ratedCount, albumScore, load, rate }
+  return { album, ratings, top10Count, tierPoints, loadError, saveError, ratedCount, albumScore, load, rate }
 }

@@ -22,3 +22,9 @@ const AVERAGE_RANK_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigi
 export function formatAverageRank(averageRank: number): string {
   return AVERAGE_RANK_FORMAT.format(averageRank)
 }
+
+const SHORT_SCORE_FORMAT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+export function formatShortScore(score: number): string {
+  return SHORT_SCORE_FORMAT.format(score)
+}

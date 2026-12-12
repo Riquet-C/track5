@@ -1,23 +1,40 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import OnboardingSheet from '../components/OnboardingSheet.vue'
 import TopTenBracelet from '../components/TopTenBracelet.vue'
 import TrackRow from '../components/TrackRow.vue'
 import { useAlbumRatings } from '../composables/useAlbumRatings'
+import { useMediaQuery } from '../composables/useMediaQuery'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
 import { formatScore } from '../lib/format'
 import { USER_ID_KEY } from '../lib/supabase'
-import { TOP10_LIMIT } from '../lib/tiers'
+import { TIER_OPTIONS, TOP10_LIMIT, tierOption } from '../lib/tiers'
+
+type TrackFilter = 'all' | 'todo'
 
 const props = defineProps<{ albumId: string }>()
 
 const userId = inject(USER_ID_KEY)!
-const { album, ratings, top10Count, loadError, saveError, ratedCount, albumScore, load, rate } = useAlbumRatings(
-  Number(props.albumId),
-  userId,
-)
+const { album, ratings, top10Count, tierPoints, loadError, saveError, ratedCount, albumScore, load, rate } =
+  useAlbumRatings(Number(props.albumId), userId)
 const player = usePreviewPlayer()
+const isWide = useMediaQuery('(min-width: 52rem)')
+const onboarding = ref<InstanceType<typeof OnboardingSheet> | null>(null)
+const filter = ref<TrackFilter>('all')
 
 const isTop10Full = computed(() => top10Count.value >= TOP10_LIMIT)
+const tracks = computed(() => album.value?.tracks ?? [])
+const todoCount = computed(() => tracks.value.length - ratedCount.value)
+const visibleTracks = computed(() =>
+  filter.value === 'todo' ? tracks.value.filter((track) => !ratings.value[track.id]) : tracks.value,
+)
+const releaseYear = computed(() => album.value?.release_date.slice(0, 4))
+const progressTicks = computed(() =>
+  tracks.value.map((track) => {
+    const tier = ratings.value[track.id]
+    return tier ? tierOption(tier).color : 'var(--line)'
+  }),
+)
 
 onMounted(load)
 onBeforeUnmount(player.stop)
@@ -25,103 +42,209 @@ onBeforeUnmount(player.stop)
 
 <template>
   <main class="page">
-    <RouterLink :to="{ name: 'home' }" class="back-link">Tous les albums</RouterLink>
+    <div class="toolbar">
+      <RouterLink :to="{ name: 'home' }" class="back-link">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+        Tous les albums
+      </RouterLink>
+      <button type="button" class="icon-button" aria-label="Comment on note ?" @click="onboarding?.open()">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14" /><path d="M12 17.5v.01" />
+        </svg>
+      </button>
+    </div>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
 
     <template v-else-if="album">
-      <header class="album-header">
-        <img :src="album.cover_url" alt="" width="200" height="200" />
-        <div class="album-summary">
-          <h1>{{ album.title }}</h1>
-          <p class="progress">{{ ratedCount }} sur {{ album.tracks.length }} chansons notées</p>
-          <p class="score">
-            <template v-if="albumScore !== null">
-              <span class="score-value">{{ formatScore(albumScore) }}</span>
-              <span class="score-label">note de l'album</span>
-            </template>
-            <span v-else class="score-label">La note de l'album s'affiche quand tout est noté.</span>
+      <div class="album-top">
+        <header class="album-header">
+          <img :src="album.cover_url" alt="" width="200" height="200" />
+          <div class="album-summary">
+            <h1>{{ album.title }}</h1>
+            <p class="meta">{{ tracks.length }} chansons · {{ releaseYear }}</p>
+            <p class="score">
+              <template v-if="albumScore !== null">
+                Note de l'album <strong class="score-value">{{ formatScore(albumScore) }}</strong>
+              </template>
+              <template v-else>Note de l'album dès que tout est noté</template>
+            </p>
+          </div>
+        </header>
+
+        <div class="progress">
+          <p class="progress-header">
+            <span>{{ ratedCount }} / {{ tracks.length }} notées</span>
+            <span class="muted">{{ todoCount }} à noter</span>
           </p>
-          <TopTenBracelet :used="top10Count" :limit="TOP10_LIMIT" />
+          <div class="ticks" role="img" :aria-label="`${ratedCount} chansons notées sur ${tracks.length}`">
+            <span v-for="(color, index) in progressTicks" :key="index" :style="{ background: color }" />
+          </div>
         </div>
-      </header>
+
+        <TopTenBracelet :used="top10Count" :limit="TOP10_LIMIT" class="album-bracelet" />
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrer les chansons">
+        <button type="button" class="filter" :class="{ 'is-current': filter === 'all' }" :aria-pressed="filter === 'all'" @click="filter = 'all'">
+          Toutes ({{ tracks.length }})
+        </button>
+        <button type="button" class="filter" :class="{ 'is-current': filter === 'todo' }" :aria-pressed="filter === 'todo'" @click="filter = 'todo'">
+          À noter ({{ todoCount }})
+        </button>
+      </div>
 
       <div aria-live="polite">
         <p v-if="saveError" class="error">{{ saveError }}</p>
         <p v-if="player.playbackError.value" class="error">{{ player.playbackError.value }}</p>
       </div>
 
+      <div v-if="isWide" class="column-headers" aria-hidden="true">
+        <span class="song-column">Chanson</span>
+        <span v-for="option in TIER_OPTIONS" :key="option.tier" :style="{ color: option.color }">{{ option.label }}</span>
+      </div>
+
       <ol class="tracks">
         <TrackRow
-          v-for="track in album.tracks"
+          v-for="track in visibleTracks"
           :key="track.id"
           :track="track"
           :tier="ratings[track.id] ?? null"
+          :tier-points="tierPoints"
           :is-top10-full="isTop10Full"
           :is-playing="player.playingTrackId.value === track.deezer_id"
+          :is-wide="isWide"
           @rate="(tier) => rate(track.id, tier)"
           @toggle-preview="player.toggle(track.deezer_id)"
         />
       </ol>
+      <p v-if="filter === 'todo' && todoCount === 0" class="hint">Tout est noté. Bravo !</p>
+
+      <OnboardingSheet ref="onboarding" :tier-points="tierPoints" />
     </template>
   </main>
 </template>
 
 <style scoped>
-.back-link {
-  display: inline-block;
-  margin-bottom: 2rem;
-  color: var(--muted);
-  text-decoration-color: var(--neon);
-  text-underline-offset: 0.2em;
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.album-top {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .album-header {
-  display: grid;
-  grid-template-columns: minmax(7rem, 12.5rem) 1fr;
-  gap: 1.5rem;
-  align-items: end;
-  margin-bottom: 2rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
 .album-header img {
-  width: 100%;
+  flex: none;
+  width: 6rem;
   height: auto;
-  border-radius: 0.35rem;
+  border-radius: 0.6rem;
 }
 
 .album-summary {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 h1 {
-  font-size: clamp(1.9rem, 6vw, 3.25rem);
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  overflow-wrap: anywhere;
 }
 
-.progress {
+.meta,
+.score {
   margin: 0;
   color: var(--muted);
-}
-
-.score {
-  display: flex;
-  gap: 0.5rem;
-  align-items: baseline;
-  margin: 0;
+  font-size: 0.875rem;
 }
 
 .score-value {
+  color: var(--neon-text);
   font-family: var(--display);
-  font-size: 2rem;
-  font-weight: 600;
-  color: var(--neon);
-  text-shadow: var(--neon-glow);
+  font-size: 1.25rem;
 }
 
-.score-label {
+.progress {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.muted {
   color: var(--muted);
+}
+
+.ticks {
+  display: flex;
+  gap: 3px;
+}
+
+.ticks span {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.filter {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
   font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter.is-current {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--charcoal);
+}
+
+.column-headers {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, 4.5rem) 2rem;
+  gap: 0.4rem;
+  align-items: end;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.column-headers .song-column {
+  padding-left: 2rem;
+  color: var(--muted);
+  text-align: left;
 }
 
 .tracks {
@@ -130,13 +253,32 @@ h1 {
   list-style: none;
 }
 
-@media (max-width: 40rem) {
+@media (min-width: 52rem) {
+  .album-top {
+    grid-template-columns: 1fr 19rem;
+    grid-template-areas: 'header bracelet' 'progress bracelet';
+    gap: 1rem 2rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+  }
+
   .album-header {
-    grid-template-columns: 1fr;
+    grid-area: header;
+    gap: 1.75rem;
   }
 
   .album-header img {
-    width: 9rem;
+    width: 12.5rem;
+    border-radius: 1rem;
+  }
+
+  .progress {
+    grid-area: progress;
+  }
+
+  .album-bracelet {
+    grid-area: bracelet;
+    align-self: end;
   }
 }
 </style>

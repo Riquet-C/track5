@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Track } from '../composables/useAlbumRatings'
-import { formatDuration } from '../lib/format'
 import type { RatingTier } from '../lib/supabase'
-import { TIER_OPTIONS } from '../lib/tiers'
+import { formatPoints, TIER_OPTIONS, tierOption } from '../lib/tiers'
 
 const props = defineProps<{
   track: Track
   tier: RatingTier | null
+  tierPoints: Partial<Record<RatingTier, number>>
   isTop10Full: boolean
   isPlaying: boolean
+  isWide: boolean
 }>()
 
 const emit = defineEmits<{
@@ -17,218 +18,261 @@ const emit = defineEmits<{
   togglePreview: []
 }>()
 
+const isPickerOpen = ref(false)
+
+const currentOption = computed(() => (props.tier ? tierOption(props.tier) : null))
+const showsPill = computed(() => !props.isWide && currentOption.value !== null && !isPickerOpen.value)
+const showsPicker = computed(() => !showsPill.value)
+const showsFullHint = computed(() => showsPicker.value && props.isTop10Full && props.tier !== 'top10')
 const previewLabel = computed(() =>
-  props.isPlaying ? `Arrêter l'extrait de ${props.track.title}` : `Écouter un extrait de ${props.track.title}`,
+  props.isPlaying ? `Arrêter l'extrait : ${props.track.title}` : `Écouter l'extrait : ${props.track.title}`,
 )
 
-function isTierDisabled(tier: RatingTier): boolean {
-  return tier === 'top10' && props.isTop10Full && props.tier !== 'top10'
+const segments = computed(() =>
+  TIER_OPTIONS.map((option) => {
+    const points = props.tierPoints[option.tier] ?? 0
+    return {
+      ...option,
+      shortLabel: option.tier === 'top10' ? option.label : formatPoints(points),
+      accessibleLabel: `${option.label} (${formatPoints(points)} pts)`,
+      isSelected: props.tier === option.tier,
+      isDisabled: option.tier === 'top10' && props.isTop10Full && props.tier !== 'top10',
+    }
+  }),
+)
+
+function pick(tier: RatingTier): void {
+  isPickerOpen.value = false
+  emit('rate', tier)
+}
+
+function clear(): void {
+  isPickerOpen.value = false
+  emit('rate', null)
 }
 </script>
 
 <template>
-  <li class="track" :class="{ 'is-playing': isPlaying }">
-    <button type="button" class="play-button" :aria-label="previewLabel" :aria-pressed="isPlaying" @click="emit('togglePreview')">
-      <svg v-if="isPlaying" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
-      <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
-    </button>
-
-    <div class="track-info">
+  <li class="track-row" :class="{ 'is-wide': isWide, 'is-playing': isPlaying }">
+    <div class="row-main">
       <span class="track-number">{{ track.track_number }}</span>
       <span class="track-title">{{ track.title }}</span>
-      <span class="track-duration">{{ formatDuration(track.duration_seconds) }}</span>
+      <button
+        v-if="showsPill && currentOption"
+        type="button"
+        class="tier-pill"
+        :style="{ '--tier-color': currentOption.color }"
+        :aria-label="`Note : ${currentOption.label}. Modifier`"
+        @click="isPickerOpen = true"
+      >
+        <span class="dot" />
+        <span>{{ currentOption.label }}</span>
+      </button>
+      <button type="button" class="icon-button" :class="{ 'is-on': isPlaying }" :aria-label="previewLabel" :aria-pressed="isPlaying" @click="emit('togglePreview')">
+        <svg v-if="isPlaying" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+      </button>
     </div>
 
-    <fieldset class="tiers">
-      <legend class="visually-hidden">Note pour {{ track.title }}</legend>
-      <label v-for="option in TIER_OPTIONS" :key="option.tier" class="tier" :class="`tier-${option.tier}`">
-        <input
-          type="radio"
-          :name="`tier-${track.id}`"
-          :value="option.tier"
-          :checked="tier === option.tier"
-          :disabled="isTierDisabled(option.tier)"
-          @change="emit('rate', option.tier)"
-        />
-        <span>{{ option.label }}</span>
-      </label>
-      <button type="button" class="clear-button" :class="{ 'is-hidden': !tier }" :aria-label="`Retirer la note de ${track.title}`" @click="emit('rate', null)">
-        ×
+    <div v-if="showsPicker" class="picker">
+      <div role="group" :aria-label="`Noter ${track.title}`" class="segments">
+        <button
+          v-for="segment in segments"
+          :key="segment.tier"
+          type="button"
+          class="segment"
+          :class="{ 'is-selected': segment.isSelected }"
+          :style="{ '--tier-color': segment.color }"
+          :aria-pressed="segment.isSelected"
+          :aria-label="segment.accessibleLabel"
+          :title="segment.accessibleLabel"
+          :disabled="segment.isDisabled"
+          @click="pick(segment.tier)"
+        >
+          {{ segment.shortLabel }}
+        </button>
+      </div>
+      <button v-if="isWide" type="button" class="clear-button" :class="{ 'is-hidden': !tier }" :aria-label="`Retirer la note de ${track.title}`" @click="clear">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
-    </fieldset>
+      <p v-if="!isWide && (tier || showsFullHint)" class="picker-footer">
+        <span v-if="showsFullHint" class="full-hint">TOP 10 complet : retire une chanson pour en ajouter une.</span>
+        <button v-if="tier" type="button" class="ghost-button" @click="clear">Retirer la note</button>
+      </p>
+    </div>
   </li>
 </template>
 
 <style scoped>
-.track {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.6rem 0.85rem;
-  align-items: center;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--line);
+.track-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.play-button {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 2px solid var(--neon);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--neon);
-  cursor: pointer;
-}
-
-.play-button svg {
-  width: 1rem;
-  fill: currentColor;
-}
-
-.is-playing .play-button {
-  background: var(--neon);
-  box-shadow: var(--neon-glow);
-  color: var(--charcoal);
-}
-
-.track-info {
+.row-main {
   display: flex;
   gap: 0.6rem;
-  align-items: baseline;
-  min-width: 0;
+  align-items: center;
 }
 
-.track-number,
-.track-duration {
+.track-number {
+  flex: none;
+  width: 1.4rem;
   color: var(--muted);
+  font-family: var(--display);
   font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .track-title {
   flex: 1;
-  font-family: var(--display);
-  font-size: 1.0625rem;
-  font-weight: 500;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .is-playing .track-title {
-  color: var(--neon);
+  color: var(--neon-text);
 }
 
-.tiers {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr) auto;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.tier input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.tier span {
-  display: flex;
-  gap: 0.35rem;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  min-height: 2.25rem;
-  box-sizing: border-box;
-  padding: 0.25rem 0.5rem;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  line-height: 1.15;
-  text-align: center;
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
-}
-
-.tier span::before {
-  content: '';
+.tier-pill {
+  display: inline-flex;
   flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 8.25rem;
+  min-height: var(--tap-size);
+  padding: 0 0.9rem 0 0.6rem;
+  border: 1.5px solid var(--tier-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tier-color) 14%, transparent);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tier-pill:hover {
+  background: color-mix(in srgb, var(--tier-color) 26%, transparent);
+}
+
+.dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
   background: var(--tier-color);
 }
 
-.tier:hover span {
-  border-color: var(--tier-color);
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 2rem;
 }
 
-.tier input:focus-visible + span {
-  outline: 2px solid var(--neon);
-  outline-offset: 2px;
+.segments {
+  display: flex;
+  gap: 0.4rem;
 }
 
-.tier input:disabled + span {
-  opacity: 0.3;
+.segment {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--tap-size);
+  padding: 0;
+  border: 1.5px solid var(--tier-color);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segment:hover {
+  background: color-mix(in srgb, var(--tier-color) 20%, transparent);
+}
+
+.segment.is-selected {
+  background: var(--tier-color);
+  color: var(--charcoal);
+}
+
+.segment:disabled {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
-.tier input:checked + span {
-  border-color: var(--tier-color);
-  background: var(--tier-color);
-  color: var(--charcoal);
-  font-weight: 700;
+.picker-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
 }
 
-.tier input:checked + span::before {
-  background: var(--charcoal);
+.full-hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
-.tier-top10 input:checked + span {
-  box-shadow: var(--neon-glow);
+.clear-button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: var(--tap-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
 
-.tier-top10 { --tier-color: var(--neon); }
-.tier-favorite { --tier-color: var(--bead-lilac); }
-.tier-banger { --tier-color: var(--bead-butter); }
-.tier-ok { --tier-color: var(--bead-sky); }
-.tier-skip { --tier-color: var(--bead-pebble); }
+.clear-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.clear-button:hover {
+  color: var(--text);
+}
 
 .clear-button.is-hidden {
   visibility: hidden;
 }
 
-.clear-button {
-  width: 2rem;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.25rem;
-  cursor: pointer;
+.track-row.is-wide {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-@media (max-width: 30rem) {
-  .tier span {
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.35rem 0.2rem;
-    border-radius: 0.9rem;
-    font-size: 0.75rem;
-  }
+.is-wide .row-main {
+  flex: 1;
+  min-width: 0;
 }
 
-@media (min-width: 52rem) {
-  .track {
-    grid-template-columns: auto minmax(12rem, 1fr) auto;
-  }
+.is-wide .picker {
+  flex-direction: row;
+  align-items: center;
+  padding-left: 0;
+}
 
-  .tiers {
-    grid-column: auto;
-    grid-template-columns: repeat(5, auto) auto;
-  }
+.is-wide .segments {
+  display: grid;
+  grid-template-columns: repeat(5, 4.5rem);
 }
 </style>

@@ -30,7 +30,7 @@ onBeforeUnmount(player.stop)
     <template v-else-if="isLoaded">
       <section aria-labelledby="top10-heading">
         <h2 id="top10-heading">Mon TOP 10</h2>
-        <TopTenBracelet :used="top10Songs.length" :limit="TOP10_LIMIT" />
+        <TopTenBracelet :used="top10Songs.length" :limit="TOP10_LIMIT" is-bare />
         <ul v-if="top10Songs.length > 0" class="plain-list">
           <SongListItem v-for="song in top10Songs" :key="song.trackId" :song="song" />
         </ul>
