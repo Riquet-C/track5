@@ -16,3 +16,9 @@ export function formatScore(score: number): string {
 export function formatFanCount(count: number): string {
   return `${count} ${count > 1 ? 'fans' : 'fan'}`
 }
+
+const AVERAGE_RANK_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+
+export function formatAverageRank(averageRank: number): string {
+  return AVERAGE_RANK_FORMAT.format(averageRank)
+}

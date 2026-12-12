@@ -9,7 +9,7 @@ export interface SongSummary {
   coverUrl: string
 }
 
-const props = defineProps<{ song: SongSummary; detail?: string }>()
+const props = defineProps<{ song: SongSummary; detail?: string; rank?: number }>()
 
 const player = usePreviewPlayer()
 const isPlaying = computed(() => player.playingTrackId.value === props.song.deezerId)
@@ -19,7 +19,8 @@ const previewLabel = computed(() =>
 </script>
 
 <template>
-  <li class="song" :class="{ 'is-playing': isPlaying }">
+  <li class="song" :class="{ 'is-playing': isPlaying, 'has-rank': rank !== undefined }">
+    <span v-if="rank !== undefined" class="song-rank">{{ rank }}</span>
     <img :src="song.coverUrl" alt="" width="48" height="48" />
     <span class="song-text">
       <span class="song-title">{{ song.title }}</span>
@@ -41,6 +42,18 @@ const previewLabel = computed(() =>
   align-items: center;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--line);
+}
+
+.has-rank {
+  grid-template-columns: 2rem auto 1fr auto auto;
+}
+
+.song-rank {
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 img {

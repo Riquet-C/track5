@@ -45,7 +45,7 @@ async function fetchTop10Songs(): Promise<Top10Song[]> {
     .sort(
       (first, second) =>
         first.tracks.albums.position - second.tracks.albums.position ||
-        first.tracks.track_number - second.tracks.track_number,
+        (first.tracks.track_number ?? 0) - (second.tracks.track_number ?? 0),
     )
     .map(({ track_id, tracks }) => ({
       trackId: track_id,

@@ -1,6 +1,7 @@
 export interface AlbumEdition {
   title: string
   deezerAlbumId: number
+  // Kept in the database for challenges, but left out of the album ranking.
   excludedTrackIds?: number[]
   extraTrackIds?: number[]
 }

@@ -64,6 +64,16 @@ a {
   white-space: nowrap;
 }
 
+@media (max-width: 40rem) {
+  :root {
+    --bottom-nav-height: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+
+  .page {
+    padding-bottom: calc(var(--bottom-nav-height) + 3rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
