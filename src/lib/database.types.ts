@@ -89,12 +89,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "albums"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tracks_album_id_fkey"
+      columns: ["album_id"]
+isOneToOne: false
+      referencedRelation: "my_album_scores"
+      referencedColumns: ["album_id"]
     }
                   ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "my_album_scores": {
+                  Row: {
+                    "album_id": number,"cover_url": string,"position": number,"rated_count": number | null,"score": number | null,"title": string,"track_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never
