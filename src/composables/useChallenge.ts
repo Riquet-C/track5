@@ -88,15 +88,14 @@ export function useChallenge(slug: string) {
     }))
   }
 
+  // The community ranking is loaded upfront for its voter count, but only shown once the user saved.
   async function load(): Promise<void> {
     try {
       const { details, songs } = await fetchChallenge(slug)
       savedRanks.value = await fetchMyRanks(details.id)
       challenge.value = details
       orderedSongs.value = orderByMyRanks(songs, savedRanks.value)
-      if (savedRanks.value.size > 0) {
-        await loadCommunity(details.id, songs)
-      }
+      await loadCommunity(details.id, songs)
     } catch {
       loadError.value = 'Ce défi ne se charge pas. Vérifie ta connexion et recharge la page.'
     }
@@ -134,7 +133,15 @@ export function useChallenge(slug: string) {
     isSaving.value = false
   }
 
+  function restoreSavedOrder(): void {
+    orderedSongs.value = orderByMyRanks(orderedSongs.value, savedRanks.value)
+  }
+
   const hasSavedRanking = computed(() => savedRanks.value.size > 0)
+  const communityVoterCount = computed(() => community.value[0]?.voterCount ?? 0)
+  const averageRankByTrack = computed(
+    () => new Map(community.value.map((entry) => [entry.song.trackId, entry.averageRank])),
+  )
   const hasUnsavedChanges = computed(() =>
     orderedSongs.value.some((song, index) => savedRanks.value.get(song.trackId) !== index + 1),
   )
@@ -149,8 +156,11 @@ export function useChallenge(slug: string) {
     isSaving,
     hasSavedRanking,
     hasUnsavedChanges,
+    communityVoterCount,
+    averageRankByTrack,
     load,
     move,
     save,
+    restoreSavedOrder,
   }
 }
