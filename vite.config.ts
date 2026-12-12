@@ -2,7 +2,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const THEME_COLOR = '#1b1530'
+const THEME_COLOR = '#2b2b2d'
 const DEEZER_COVER_HOST_PATTERN = /^https:\/\/[a-z0-9-]+\.dzcdn\.net\/images\//
 const MAX_CACHED_COVERS = 200
 const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60

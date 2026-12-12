@@ -1,9 +1,9 @@
 import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
-import { ensureSession } from './lib/supabase'
+import { ensureSession, USER_ID_KEY } from './lib/supabase'
 import { router } from './router'
 
-await ensureSession()
+const userId = await ensureSession()
 
-createApp(App).use(router).mount('#app')
+createApp(App).provide(USER_ID_KEY, userId).use(router).mount('#app')
