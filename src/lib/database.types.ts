@@ -111,7 +111,19 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "global_album_ranking":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "album_id": number,"average_score": number,"cover_url": string,"title": string,"voter_count": number,"weighted_score": number
+            }[]
+                           },
+"global_song_tier_counts":
+{ Args: { "max_songs": number,"requested_tier": Database["public"]['Enums']["rating_tier"] }; Returns: {
+              "album_title": string,"cover_url": string,"deezer_id": number,"title": string,"track_id": number,"vote_count": number
+            }[]
+                           },
+"global_voter_count":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           }
           }
           Enums: {
             "rating_tier": "top10"|"favorite"|"banger"|"ok"|"skip"

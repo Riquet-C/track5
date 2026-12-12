@@ -73,3 +73,34 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+h2 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 2rem 0 0.75rem;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.hint a {
+  color: var(--text);
+  text-decoration-color: var(--neon);
+  text-underline-offset: 0.2em;
+}
+
+.plain-list {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}

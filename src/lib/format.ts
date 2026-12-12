@@ -12,3 +12,7 @@ const SCORE_FORMAT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, 
 export function formatScore(score: number): string {
   return SCORE_FORMAT.format(score)
 }
+
+export function formatFanCount(count: number): string {
+  return `${count} ${count > 1 ? 'fans' : 'fan'}`
+}
