@@ -15,6 +15,7 @@ export interface AlbumWithTracks {
   title: string
   cover_url: string
   release_date: string
+  era_color: string
   tracks: Track[]
 }
 
@@ -43,7 +44,7 @@ async function fetchAlbum(albumId: number): Promise<AlbumWithTracks> {
   return unwrap(
     await supabase
       .from('albums')
-      .select('id, title, cover_url, release_date, tracks (id, deezer_id, title, track_number, duration_seconds)')
+      .select('id, title, cover_url, release_date, era_color, tracks (id, deezer_id, title, track_number, duration_seconds)')
       .eq('id', albumId)
       .not('tracks.track_number', 'is', null)
       .order('track_number', { referencedTable: 'tracks' })

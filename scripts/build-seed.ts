@@ -69,10 +69,11 @@ function sqlText(value: string | undefined): string {
 }
 
 function albumUpsertSql({ edition, position, album }: CatalogAlbum): string {
-  return `insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (${edition.deezerAlbumId}, ${sqlText(edition.title)}, ${sqlText(album.release_date)}, ${sqlText(album.cover_xl)}, ${position})
+  return `insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (${edition.deezerAlbumId}, ${sqlText(edition.title)}, ${sqlText(album.release_date)}, ${sqlText(album.cover_xl)}, ${position}, ${sqlText(edition.eraColor)})
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;`

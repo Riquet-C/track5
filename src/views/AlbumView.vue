@@ -42,58 +42,62 @@ onBeforeUnmount(player.stop)
 
 <template>
   <main class="page">
-    <div class="toolbar">
-      <RouterLink :to="{ name: 'home' }" class="back-link">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
-        Tous les albums
-      </RouterLink>
-      <button type="button" class="icon-button" aria-label="Comment on note ?" @click="onboarding?.open()">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14" /><path d="M12 17.5v.01" />
-        </svg>
-      </button>
+    <div class="era-band" :style="album ? { '--era': album.era_color } : undefined">
+      <div class="toolbar">
+        <RouterLink :to="{ name: 'home' }" class="back-link">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+          Tous les albums
+        </RouterLink>
+        <button type="button" class="icon-button" aria-label="Comment on note ?" @click="onboarding?.open()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14" /><path d="M12 17.5v.01" />
+          </svg>
+        </button>
+      </div>
+
+      <template v-if="album">
+        <div class="album-top">
+          <header class="album-header">
+            <img :src="album.cover_url" alt="" width="200" height="200" />
+            <div class="album-summary">
+              <h1>{{ album.title }}</h1>
+              <p class="meta">{{ tracks.length }} chansons · {{ releaseYear }}</p>
+              <p class="score">
+                <template v-if="albumScore !== null">
+                  Note de l'album <strong class="score-value">{{ formatScore(albumScore) }}</strong>
+                </template>
+                <template v-else>Note de l'album dès que tout est noté</template>
+              </p>
+            </div>
+          </header>
+
+          <div class="progress">
+            <p class="progress-header">
+              <span>{{ ratedCount }} / {{ tracks.length }} notées</span>
+              <span class="muted">{{ todoCount }} à noter</span>
+            </p>
+            <div class="ticks" role="img" :aria-label="`${ratedCount} chansons notées sur ${tracks.length}`">
+              <span v-for="(color, index) in progressTicks" :key="index" :style="{ background: color }" />
+            </div>
+          </div>
+
+          <TopTenBracelet :used="top10Count" :limit="TOP10_LIMIT" class="album-bracelet" />
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtrer les chansons">
+          <button type="button" class="filter" :class="{ 'is-current': filter === 'all' }" :aria-pressed="filter === 'all'" @click="filter = 'all'">
+            Toutes ({{ tracks.length }})
+          </button>
+          <button type="button" class="filter" :class="{ 'is-current': filter === 'todo' }" :aria-pressed="filter === 'todo'" @click="filter = 'todo'">
+            À noter ({{ todoCount }})
+          </button>
+        </div>
+      </template>
     </div>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
 
     <template v-else-if="album">
-      <div class="album-top">
-        <header class="album-header">
-          <img :src="album.cover_url" alt="" width="200" height="200" />
-          <div class="album-summary">
-            <h1>{{ album.title }}</h1>
-            <p class="meta">{{ tracks.length }} chansons · {{ releaseYear }}</p>
-            <p class="score">
-              <template v-if="albumScore !== null">
-                Note de l'album <strong class="score-value">{{ formatScore(albumScore) }}</strong>
-              </template>
-              <template v-else>Note de l'album dès que tout est noté</template>
-            </p>
-          </div>
-        </header>
-
-        <div class="progress">
-          <p class="progress-header">
-            <span>{{ ratedCount }} / {{ tracks.length }} notées</span>
-            <span class="muted">{{ todoCount }} à noter</span>
-          </p>
-          <div class="ticks" role="img" :aria-label="`${ratedCount} chansons notées sur ${tracks.length}`">
-            <span v-for="(color, index) in progressTicks" :key="index" :style="{ background: color }" />
-          </div>
-        </div>
-
-        <TopTenBracelet :used="top10Count" :limit="TOP10_LIMIT" class="album-bracelet" />
-      </div>
-
-      <div class="filters" role="group" aria-label="Filtrer les chansons">
-        <button type="button" class="filter" :class="{ 'is-current': filter === 'all' }" :aria-pressed="filter === 'all'" @click="filter = 'all'">
-          Toutes ({{ tracks.length }})
-        </button>
-        <button type="button" class="filter" :class="{ 'is-current': filter === 'todo' }" :aria-pressed="filter === 'todo'" @click="filter = 'todo'">
-          À noter ({{ todoCount }})
-        </button>
-      </div>
-
       <div aria-live="polite">
         <p v-if="saveError" class="error">{{ saveError }}</p>
         <p v-if="player.playbackError.value" class="error">{{ player.playbackError.value }}</p>
@@ -126,6 +130,27 @@ onBeforeUnmount(player.stop)
 </template>
 
 <style scoped>
+.era-band {
+  --era: var(--charcoal);
+
+  margin: -2rem calc(50% - 50vw) 0;
+  padding: 1rem calc(50vw - 50%) 0.75rem;
+  background: var(--era);
+}
+
+/* On an era tint, greys turn into translucent whites so they pick up the hue. */
+.era-band {
+  --muted: #e6dfe4;
+  --line: rgb(255 255 255 / 22%);
+  --line-soft: rgb(255 255 255 / 14%);
+  --bead-empty: rgb(255 255 255 / 8%);
+  --bead-empty-border: rgb(255 255 255 / 30%);
+}
+
+.era-band :deep(.card) {
+  background: rgb(0 0 0 / 14%);
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -207,7 +232,6 @@ h1 {
 .filters {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
 }
 
 .filter {

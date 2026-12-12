@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "albums": {
                   Row: {
-                    "cover_url": string,"deezer_id": number,"id": number,"position": number,"release_date": string,"title": string
+                    "cover_url": string,"deezer_id": number,"era_color": string,"id": number,"position": number,"release_date": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cover_url": string,"deezer_id": number,"id"?: never,"position": number,"release_date": string,"title": string
+                    "cover_url": string,"deezer_id": number,"era_color"?: string,"id"?: never,"position": number,"release_date": string,"title": string
                   }
                   Update: {
-                    "cover_url"?: string,"deezer_id"?: number,"id"?: never,"position"?: number,"release_date"?: string,"title"?: string
+                    "cover_url"?: string,"deezer_id"?: number,"era_color"?: string,"id"?: never,"position"?: number,"release_date"?: string,"title"?: string
                   }
                   Relationships: [
                     

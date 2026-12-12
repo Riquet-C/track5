@@ -2,10 +2,11 @@
 
 begin;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (227786, 'Taylor Swift', '2008-10-04', 'https://cdn-images.dzcdn.net/images/cover/9c0e80bb3c16e1c987cf235929eb7757/1000x1000-000000-80-0-0.jpg', 1)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (227786, 'Taylor Swift', '2008-10-04', 'https://cdn-images.dzcdn.net/images/cover/9c0e80bb3c16e1c987cf235929eb7757/1000x1000-000000-80-0-0.jpg', 1, '#2f4a44')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -37,10 +38,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (221543452, 'Fearless (Taylor''s Version)', '2021-04-09', 'https://cdn-images.dzcdn.net/images/cover/cce4e99be496acc9dc2e4365c5b288fc/1000x1000-000000-80-0-0.jpg', 2)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (221543452, 'Fearless (Taylor''s Version)', '2021-04-09', 'https://cdn-images.dzcdn.net/images/cover/cce4e99be496acc9dc2e4365c5b288fc/1000x1000-000000-80-0-0.jpg', 2, '#4a4130')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -83,10 +85,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (461146065, 'Speak Now (Taylor''s Version)', '2023-07-07', 'https://cdn-images.dzcdn.net/images/cover/c1613c3579a594bce2ebc77bccfaa4e7/1000x1000-000000-80-0-0.jpg', 3)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (461146065, 'Speak Now (Taylor''s Version)', '2023-07-07', 'https://cdn-images.dzcdn.net/images/cover/c1613c3579a594bce2ebc77bccfaa4e7/1000x1000-000000-80-0-0.jpg', 3, '#3f3150')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -125,10 +128,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (272247412, 'Red (Taylor''s Version)', '2021-11-12', 'https://cdn-images.dzcdn.net/images/cover/a98df7a584f8a3f50d4bb312bdbc44ff/1000x1000-000000-80-0-0.jpg', 4)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (272247412, 'Red (Taylor''s Version)', '2021-11-12', 'https://cdn-images.dzcdn.net/images/cover/a98df7a584f8a3f50d4bb312bdbc44ff/1000x1000-000000-80-0-0.jpg', 4, '#4f2a2e')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -175,10 +179,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (504180521, '1989 (Taylor''s Version)', '2023-10-27', 'https://cdn-images.dzcdn.net/images/cover/5aad85c12f4c5370d3bbb2e3549d07d9/1000x1000-000000-80-0-0.jpg', 5)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (504180521, '1989 (Taylor''s Version)', '2023-10-27', 'https://cdn-images.dzcdn.net/images/cover/5aad85c12f4c5370d3bbb2e3549d07d9/1000x1000-000000-80-0-0.jpg', 5, '#2c4257')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -216,10 +221,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (52612062, 'reputation', '2017-11-17', 'https://cdn-images.dzcdn.net/images/cover/e6f3afd8a5c3d8ea797f458694166e47/1000x1000-000000-80-0-0.jpg', 6)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (52612062, 'reputation', '2017-11-17', 'https://cdn-images.dzcdn.net/images/cover/e6f3afd8a5c3d8ea797f458694166e47/1000x1000-000000-80-0-0.jpg', 6, '#26302b')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -251,10 +257,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (108447472, 'Lover', '2019-08-23', 'https://cdn-images.dzcdn.net/images/cover/6111c5ab9729c8eac47883e4e50e9cf8/1000x1000-000000-80-0-0.jpg', 7)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (108447472, 'Lover', '2019-08-23', 'https://cdn-images.dzcdn.net/images/cover/6111c5ab9729c8eac47883e4e50e9cf8/1000x1000-000000-80-0-0.jpg', 7, '#4f3045')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -290,10 +297,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (167766152, 'folklore', '2020-08-18', 'https://cdn-images.dzcdn.net/images/cover/290abe93bdda84bb8b170f30a4998c4c/1000x1000-000000-80-0-0.jpg', 8)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (167766152, 'folklore', '2020-08-18', 'https://cdn-images.dzcdn.net/images/cover/290abe93bdda84bb8b170f30a4998c4c/1000x1000-000000-80-0-0.jpg', 8, '#3d3f42')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -327,10 +335,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (198167862, 'evermore', '2021-01-07', 'https://cdn-images.dzcdn.net/images/cover/5bced293f3a0568a5f5111f92cbca47f/1000x1000-000000-80-0-0.jpg', 9)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (198167862, 'evermore', '2021-01-07', 'https://cdn-images.dzcdn.net/images/cover/5bced293f3a0568a5f5111f92cbca47f/1000x1000-000000-80-0-0.jpg', 9, '#4a3529')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -364,10 +373,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (446218925, 'Midnights', '2023-05-26', 'https://cdn-images.dzcdn.net/images/cover/6d83839dd0534f28751e56dc0bc29ef6/1000x1000-000000-80-0-0.jpg', 10)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (446218925, 'Midnights', '2023-05-26', 'https://cdn-images.dzcdn.net/images/cover/6d83839dd0534f28751e56dc0bc29ef6/1000x1000-000000-80-0-0.jpg', 10, '#262d4a')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -408,10 +418,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (575252501, 'The Tortured Poets Department: The Anthology', '2024-04-19', 'https://cdn-images.dzcdn.net/images/cover/bfabb6f70db5842a2c42d0d431ab65ef/1000x1000-000000-80-0-0.jpg', 11)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (575252501, 'The Tortured Poets Department: The Anthology', '2024-04-19', 'https://cdn-images.dzcdn.net/images/cover/bfabb6f70db5842a2c42d0d431ab65ef/1000x1000-000000-80-0-0.jpg', 11, '#45403a')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
@@ -459,10 +470,11 @@ on conflict (deezer_id) do update set
   track_number = excluded.track_number,
   duration_seconds = excluded.duration_seconds;
 
-insert into public.albums (deezer_id, title, release_date, cover_url, position)
-values (1103662682, 'The Life of a Showgirl: The Encore', '2026-09-25', 'https://cdn-images.dzcdn.net/images/cover/3b43f946f6478daf5233a41414c34067/1000x1000-000000-80-0-0.jpg', 12)
+insert into public.albums (deezer_id, title, release_date, cover_url, position, era_color)
+values (1103662682, 'The Life of a Showgirl: The Encore', '2026-09-25', 'https://cdn-images.dzcdn.net/images/cover/3b43f946f6478daf5233a41414c34067/1000x1000-000000-80-0-0.jpg', 12, '#4c3622')
 on conflict (deezer_id) do update set
   title = excluded.title,
+  era_color = excluded.era_color,
   release_date = excluded.release_date,
   cover_url = excluded.cover_url,
   position = excluded.position;
