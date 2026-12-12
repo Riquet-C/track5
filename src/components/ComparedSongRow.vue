@@ -4,7 +4,14 @@ import type { ChallengeSong } from '../composables/useChallenge'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
 import { formatAverageRank } from '../lib/format'
 
-const props = defineProps<{ song: ChallengeSong; myRank: number; averageRank: number; songCount: number }>()
+const props = defineProps<{
+  song: ChallengeSong
+  myRank: number
+  averageRank: number
+  songCount: number
+  isGrabbed: boolean
+}>()
+const emit = defineEmits<{ handleKeydown: [event: KeyboardEvent] }>()
 
 // A gap of this many places or more is called out in words, not only by color.
 const NOTABLE_GAP = 2.5
@@ -31,7 +38,20 @@ const summary = computed(() => `toi ${props.myRank} · commu ${formatAverageRank
 </script>
 
 <template>
-  <li class="compared" :class="{ 'is-playing': isPlaying }">
+  <li class="compared" :class="{ 'is-playing': isPlaying, 'is-grabbed': isGrabbed }" :data-track-id="song.trackId">
+    <button
+      type="button"
+      class="drag-handle"
+      :aria-label="`Déplacer ${song.title}, rang ${myRank}`"
+      aria-roledescription="poignée de déplacement"
+      :aria-pressed="isGrabbed"
+      @keydown="emit('handleKeydown', $event)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" />
+        <circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+      </svg>
+    </button>
     <span class="rank" :class="{ 'is-podium': myRank <= 3 }">{{ myRank }}</span>
     <div class="body">
       <span class="song-text">
@@ -48,7 +68,7 @@ const summary = computed(() => `toi ${props.myRank} · commu ${formatAverageRank
         <span class="point community" :style="{ left: `${communityPosition}%` }" />
         <span class="point mine" :style="{ left: `${myPosition}%` }" />
       </div>
-      <span class="summary" :class="{ 'is-notable': isNotable }">{{ summary }}</span>
+      <span class="summary">{{ summary }}</span>
     </div>
     <button
       type="button"
@@ -67,10 +87,41 @@ const summary = computed(() => `toi ${props.myRank} · commu ${formatAverageRank
 <style scoped>
 .compared {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.4rem;
   align-items: flex-start;
-  padding: 0.75rem 0.25rem;
+  padding: 0.625rem 0 0.75rem;
   border-bottom: 1px solid var(--line-soft);
+}
+
+.compared.is-grabbed {
+  border-radius: 0.75rem;
+  outline: 1.5px solid var(--neon);
+  background: color-mix(in srgb, var(--neon) 10%, var(--charcoal));
+}
+
+.drag-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: var(--tap-size);
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover {
+  background: var(--line-soft);
+  color: var(--text);
+}
+
+.drag-handle svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .rank {
@@ -109,14 +160,14 @@ const summary = computed(() => `toi ${props.myRank} · commu ${formatAverageRank
   color: var(--neon-text);
 }
 
-.song-album,
-.summary {
+.song-album {
   color: var(--muted);
   font-size: 0.8125rem;
 }
 
-.summary.is-notable {
-  color: var(--neon-text);
+.summary {
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .track {

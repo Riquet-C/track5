@@ -16,7 +16,6 @@ const props = defineProps<{ slug: string }>()
 const {
   challenge,
   orderedSongs,
-  savedRanks,
   community,
   loadError,
   saveError,
@@ -37,8 +36,16 @@ const showsMoveButtons = ref(localStorage.getItem(MOVE_BUTTONS_STORAGE_KEY) === 
 const grabbedTrackId = ref<number | null>(null)
 const liveMessage = ref('')
 
+const COUNT_IN_WORDS: Record<number, string> = { 10: 'dix', 11: 'onze', 12: 'douze', 13: 'treize', 14: 'quatorze', 15: 'quinze' }
+const DECORATIVE_RAIL_POSITIONS = [12, 49, 81]
+
 const isComparing = computed(() => hasSavedRanking.value && !isEditing.value)
 const songCount = computed(() => orderedSongs.value.length)
+const instruction = computed(() => {
+  const subject = challenge.value?.title.replace(/^Les /, '') ?? ''
+  const count = COUNT_IN_WORDS[songCount.value] ?? String(songCount.value)
+  return `Classe les ${count} ${subject}, de ta préférée à celle que tu écoutes le moins.`
+})
 
 // "pistes-5" becomes the cubes P I S T E S, then a neon 5.
 const titleCubes = computed(() => {
@@ -47,8 +54,8 @@ const titleCubes = computed(() => {
 })
 
 const comparisons = computed(() =>
-  orderedSongs.value.map((song) => {
-    const myRank = savedRanks.value.get(song.trackId)!
+  orderedSongs.value.map((song, index) => {
+    const myRank = index + 1
     const averageRank = averageRankByTrack.value.get(song.trackId) ?? myRank
     return { song, myRank, averageRank, gap: Math.abs(averageRank - myRank) }
   }),
@@ -128,7 +135,7 @@ onBeforeUnmount(player.stop)
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
 
     <template v-else-if="challenge">
-      <header class="challenge-header">
+      <header class="challenge-header" :class="{ 'is-comparing': isComparing }">
         <h1 class="cubes" :aria-label="challenge.title">
           <span v-for="(letter, index) in titleCubes.letters" :key="index" class="cube" aria-hidden="true">{{ letter }}</span>
           <template v-if="titleCubes.number">
@@ -137,8 +144,8 @@ onBeforeUnmount(player.stop)
           </template>
         </h1>
         <p class="description">
-          {{ challenge.description }}
-          <a :href="challenge.episodeUrl" target="_blank" rel="noopener">Écouter l'épisode {{ challenge.episodeNumber }} de Treize</a>
+          {{ instruction }}
+          <a :href="challenge.episodeUrl" target="_blank" rel="noopener">Épisode {{ challenge.episodeNumber }} de Treize.</a>
         </p>
         <p v-if="isComparing" class="legend">
           <span><span class="legend-dot mine" />Toi</span>
@@ -161,16 +168,18 @@ onBeforeUnmount(player.stop)
                 <span class="highlight-detail">toi {{ biggestGap.myRank }} · commu {{ formatAverageRank(biggestGap.averageRank) }}</span>
               </div>
             </section>
-            <ol class="plain-list">
+            <VueDraggable v-model="orderedSongs" tag="ol" class="plain-list" handle=".drag-handle" :animation="DRAG_ANIMATION_MS" ghost-class="is-ghost">
               <ComparedSongRow
-                v-for="entry in comparisons"
+                v-for="(entry, index) in comparisons"
                 :key="entry.song.trackId"
                 :song="entry.song"
                 :my-rank="entry.myRank"
                 :average-rank="entry.averageRank"
                 :song-count="songCount"
+                :is-grabbed="grabbedTrackId === entry.song.trackId"
+                @handle-keydown="(event) => onHandleKeydown(event, entry.song, index)"
               />
-            </ol>
+            </VueDraggable>
             <details class="community-details">
               <summary>Voir le classement de la commu</summary>
               <ol class="plain-list">
@@ -208,8 +217,8 @@ onBeforeUnmount(player.stop)
                 @handle-keydown="(event) => onHandleKeydown(event, song, index)"
               />
             </VueDraggable>
-            <p class="visually-hidden" aria-live="assertive">{{ liveMessage }}</p>
           </template>
+          <p class="live-message" aria-live="assertive">{{ liveMessage }}</p>
         </div>
 
         <aside v-if="!hasSavedRanking && communityVoterCount > 0" class="locked-panel">
@@ -221,13 +230,16 @@ onBeforeUnmount(player.stop)
             {{ formatFanCount(communityVoterCount) }} ont déjà classé ces chansons. Leur classement s'affiche à côté du tien dès que
             tu enregistres, pas avant : on ne veut pas t'influencer.
           </p>
+          <span class="decorative-rails" aria-hidden="true">
+            <span v-for="position in DECORATIVE_RAIL_POSITIONS" :key="position" class="rail"><span :style="{ left: `${position}%` }" /></span>
+          </span>
         </aside>
       </div>
 
       <div class="save-bar">
         <p class="save-status" aria-live="polite">
           <span v-if="saveError" class="error">{{ saveError }}</span>
-          <span v-else-if="isComparing" class="saved">
+          <span v-else-if="isComparing && !hasUnsavedChanges" class="saved">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
             Classement enregistré
           </span>
@@ -236,7 +248,7 @@ onBeforeUnmount(player.stop)
           <span v-else-if="player.playbackError.value" class="error">{{ player.playbackError.value }}</span>
         </p>
         <div class="save-actions">
-          <button v-if="isComparing" type="button" class="outline-button" @click="isEditing = true">Modifier</button>
+          <button v-if="isComparing && !hasUnsavedChanges" type="button" class="outline-button" @click="isEditing = true">Modifier</button>
           <template v-else>
             <button v-if="hasSavedRanking" type="button" class="ghost-button" @click="cancelEditing">Annuler</button>
             <button type="button" class="pill-button" :disabled="isSaving" @click="saveRanking">
@@ -254,6 +266,12 @@ onBeforeUnmount(player.stop)
   display: grid;
   gap: 0.75rem;
   margin: 0.5rem 0 1.25rem;
+}
+
+.challenge-header.is-comparing {
+  margin-inline: calc(50% - 50vw);
+  padding: 0 calc(50vw - 50%) 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .cubes {
@@ -295,9 +313,40 @@ onBeforeUnmount(player.stop)
 }
 
 .description a {
-  color: var(--neon-text);
-  font-weight: 600;
+  color: inherit;
+  text-decoration-color: var(--neon);
   text-underline-offset: 0.2em;
+}
+
+.live-message {
+  min-height: 1.25rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.decorative-rails {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.rail {
+  position: relative;
+  height: 2px;
+  background: var(--line);
+}
+
+.rail span {
+  position: absolute;
+  top: -0.3rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--bead-lilac) 70%, transparent);
+  border-radius: 999px;
+  background: var(--charcoal);
 }
 
 .legend {
@@ -485,8 +534,8 @@ onBeforeUnmount(player.stop)
   gap: 0.5rem 1rem;
   align-items: center;
   justify-content: space-between;
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
+  margin: 1rem calc(50% - 50vw) 0;
+  padding: 0.75rem calc(50vw - 50%);
   border-top: 1px solid var(--line);
   background: var(--surface-raised);
 }
