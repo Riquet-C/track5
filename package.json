@@ -8,7 +8,8 @@
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
     "db:types": "supabase gen types typescript > src/lib/database.types.ts",
-    "seed:build": "node scripts/build-seed.ts"
+    "seed:build": "node scripts/build-seed.ts",
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",

@@ -14,7 +14,7 @@ async function install(): Promise<void> {
 </script>
 
 <template>
-  <template v-if="!isInstalled">
+  <div v-if="!isInstalled" class="install-area">
     <button type="button" class="outline-button install-button" @click="install">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
@@ -23,6 +23,7 @@ async function install(): Promise<void> {
     </button>
 
     <dialog ref="dialog" class="sheet" aria-labelledby="install-title" @click.self="dialog?.close()">
+      <span class="sheet-grabber" aria-hidden="true" />
       <h2 id="install-title">Installer Track 5</h2>
 
       <ol v-if="platform === 'ios'" class="steps">
@@ -57,7 +58,7 @@ async function install(): Promise<void> {
 
       <button type="button" class="pill-button close" @click="dialog?.close()">Compris</button>
     </dialog>
-  </template>
+  </div>
 </template>
 
 <style scoped>
@@ -72,20 +73,7 @@ async function install(): Promise<void> {
   height: 1.1rem;
 }
 
-.sheet {
-  width: min(100%, 28rem);
-  margin: auto auto 0;
-  padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  border: 0;
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  background: var(--surface-raised);
-  color: var(--text);
-}
 
-.sheet::backdrop {
-  background: rgb(20 20 22 / 70%);
-}
 
 h2 {
   margin: 0 0 1rem;
@@ -118,10 +106,4 @@ div.steps {
   width: 100%;
 }
 
-@media (min-width: 40.0625rem) {
-  .sheet {
-    margin: auto;
-    border-radius: var(--radius-sheet);
-  }
-}
 </style>

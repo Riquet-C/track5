@@ -30,7 +30,7 @@ defineExpose({ open })
 
 <template>
   <dialog ref="dialog" class="sheet" aria-labelledby="onboarding-title" @cancel="close">
-    <span class="grabber" aria-hidden="true" />
+    <span class="sheet-grabber" aria-hidden="true" />
     <h2 id="onboarding-title">Comment on note ?</h2>
     <p class="intro">Une perle par chanson. Tape-la, c'est noté. Tu peux changer d'avis quand tu veux.</p>
 
@@ -60,30 +60,8 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.sheet {
-  width: min(100%, 30rem);
-  max-height: 92dvh;
-  margin: auto auto 0;
-  padding: 0.75rem 1.25rem 1.5rem;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  background: var(--surface-raised);
-  color: var(--text);
-}
 
-.sheet::backdrop {
-  background: rgb(20 20 22 / 70%);
-}
 
-.grabber {
-  display: block;
-  width: 2.5rem;
-  height: 0.25rem;
-  margin: 0 auto 1rem;
-  border-radius: 999px;
-  background: var(--line);
-}
 
 h2 {
   margin: 0;
@@ -178,14 +156,4 @@ h2 {
   text-align: center;
 }
 
-@media (min-width: 40.0625rem) {
-  .sheet {
-    margin: auto;
-    border-radius: var(--radius-sheet);
-  }
-
-  .grabber {
-    display: none;
-  }
-}
 </style>

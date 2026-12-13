@@ -175,6 +175,46 @@ a {
   white-space: nowrap;
 }
 
+/* Bottom sheet on phones, centered dialog on larger screens. Browsers cap dialogs' width by default. */
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0.75rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgb(20 20 22 / 70%);
+}
+
+.sheet-grabber {
+  display: block;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto 1rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+@media (min-width: 40.0625rem) {
+  .sheet {
+    width: min(100% - 2rem, 30rem);
+    margin: auto;
+    padding-bottom: 1.5rem;
+    border-radius: var(--radius-sheet);
+  }
+
+  .sheet-grabber {
+    display: none;
+  }
+}
+
 /* Placeholder shape shown while data loads; reduced motion freezes the shimmer. */
 .skeleton {
   display: block;
