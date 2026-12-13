@@ -502,8 +502,8 @@
     "production": {
       "project_id": "dgoeqkmtnkrbewzczsfm",
       "auth": {
-        "site_url": "https://track5.pages.dev",
-        "additional_redirect_urls": ["https://track5.pages.dev"],
+        "site_url": "https://track5.camille-riquet.workers.dev",
+        "additional_redirect_urls": ["https://track5.camille-riquet.workers.dev"],
         // Read from supabase/.env.production.local (git-ignored) when SUPABASE_ENV=production.
         "captcha": {
           "enabled": true,
