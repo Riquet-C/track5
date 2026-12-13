@@ -497,6 +497,22 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
   },
+  // Applies only when a command targets the production project (db push, config push).
+  "remotes": {
+    "production": {
+      "project_id": "dgoeqkmtnkrbewzczsfm",
+      "auth": {
+        "site_url": "https://track5.pages.dev",
+        "additional_redirect_urls": ["https://track5.pages.dev"],
+        // Read from supabase/.env.production.local (git-ignored) when SUPABASE_ENV=production.
+        "captcha": {
+          "enabled": true,
+          "provider": "turnstile",
+          "secret": "env(TURNSTILE_SECRET_KEY)"
+        }
+      }
+    }
+  },
   "functions": {
     "preview": {
       "enabled": true,
