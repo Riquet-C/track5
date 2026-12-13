@@ -59,3 +59,13 @@ export function requireUserId(): Promise<string> {
     })
   return pendingSignIn
 }
+
+// Resolves once the startup sign-in attempt is over, whatever its outcome, so pages can show
+// skeletons immediately and read the visitor's own data as soon as the session is known.
+// After a failed attempt it answers null at once: only an explicit retry or a save signs in again.
+export function whenSessionSettled(): Promise<string | null> {
+  if (hasSessionError.value && !pendingSignIn) {
+    return Promise.resolve(null)
+  }
+  return requireUserId().catch(() => null)
+}

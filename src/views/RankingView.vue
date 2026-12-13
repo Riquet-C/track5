@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import RankedAlbumList from '../components/RankedAlbumList.vue'
+import SkeletonList from '../components/SkeletonList.vue'
 import SongListItem from '../components/SongListItem.vue'
 import TopTenBracelet from '../components/TopTenBracelet.vue'
 import { useMyRanking } from '../composables/useMyRanking'
@@ -21,6 +22,7 @@ onBeforeUnmount(player.stop)
     <h1>Mon classement</h1>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
+    <SkeletonList v-else-if="!isLoaded" :count="6" label="Chargement de ton classement" />
 
     <p v-else-if="isLoaded && !hasRatings" class="hint">
       Tu n'as encore rien noté.

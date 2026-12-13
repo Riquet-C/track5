@@ -2,7 +2,8 @@
 import { onMounted } from 'vue'
 import { useChallenges } from '../composables/useChallenges'
 
-const { challenges, loadError, load } = useChallenges()
+const { challenges, isLoaded, loadError, load } = useChallenges()
+const SKELETON_CARD_COUNT = 3
 
 onMounted(load)
 </script>
@@ -13,6 +14,11 @@ onMounted(load)
     <p class="intro">Les classements des épisodes de Treize. Fais le tien, puis compare-le à celui de la communauté.</p>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
+    <ul v-else-if="!isLoaded" class="challenge-list" role="status" aria-label="Chargement des défis">
+      <li v-for="index in SKELETON_CARD_COUNT" :key="index" aria-hidden="true">
+        <span class="skeleton" style="height: 11rem; border-radius: 1rem" />
+      </li>
+    </ul>
     <ul v-else class="challenge-list">
       <li v-for="challenge in challenges" :key="challenge.slug">
         <RouterLink :to="{ name: 'challenge', params: { slug: challenge.slug } }" class="challenge-card">

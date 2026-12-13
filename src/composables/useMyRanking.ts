@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { whenSessionSettled } from '../lib/session'
 import { supabase } from '../lib/supabase'
 
 export interface AlbumScore {
@@ -63,6 +64,7 @@ export function useMyRanking() {
   const isLoaded = ref(false)
 
   async function load(): Promise<void> {
+    await whenSessionSettled()
     try {
       ;[albumScores.value, top10Songs.value] = await Promise.all([fetchAlbumScores(), fetchTop10Songs()])
       isLoaded.value = true

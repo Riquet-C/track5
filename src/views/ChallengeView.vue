@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import ComparedSongRow from '../components/ComparedSongRow.vue'
 import RankableSongRow from '../components/RankableSongRow.vue'
+import SkeletonList from '../components/SkeletonList.vue'
 import SongListItem from '../components/SongListItem.vue'
 import { useChallenge, type ChallengeSong } from '../composables/useChallenge'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
@@ -133,6 +134,13 @@ onBeforeUnmount(player.stop)
     </RouterLink>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
+    <template v-else-if="!challenge">
+      <div class="challenge-header" role="status" aria-label="Chargement du défi">
+        <span class="skeleton" style="width: min(100%, 22rem); height: 2.75rem" aria-hidden="true" />
+        <span class="skeleton" style="width: min(100%, 30rem); height: 1rem" aria-hidden="true" />
+      </div>
+      <SkeletonList :count="8" label="Chargement des chansons" />
+    </template>
 
     <template v-else-if="challenge">
       <header class="challenge-header" :class="{ 'is-comparing': isComparing }">

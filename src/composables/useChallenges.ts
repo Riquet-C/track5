@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { whenSessionSettled } from '../lib/session'
 import { supabase } from '../lib/supabase'
 
 export interface ChallengeCard {
@@ -13,8 +14,10 @@ export interface ChallengeCard {
 export function useChallenges() {
   const challenges = ref<ChallengeCard[]>([])
   const loadError = ref<string | null>(null)
+  const isLoaded = ref(false)
 
   async function load(): Promise<void> {
+    await whenSessionSettled()
     const [challengeResult, rankedResult] = await Promise.all([
       supabase.from('challenges').select('id, slug, title, description, episode_number, challenge_items (count)').order('position'),
       supabase.from('challenge_rankings').select('challenge_id').eq('rank', 1),
@@ -33,7 +36,8 @@ export function useChallenges() {
       songCount: row.challenge_items[0]?.count ?? 0,
       isRanked: rankedChallengeIds.has(row.id),
     }))
+    isLoaded.value = true
   }
 
-  return { challenges, loadError, load }
+  return { challenges, isLoaded, loadError, load }
 }

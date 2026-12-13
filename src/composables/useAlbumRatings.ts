@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { computed, ref } from 'vue'
-import { requireUserId } from '../lib/session'
+import { requireUserId, whenSessionSettled } from '../lib/session'
 import { supabase, type RatingTier } from '../lib/supabase'
 
 export interface Track {
@@ -93,6 +93,7 @@ export function useAlbumRatings(albumId: number) {
   const saveError = ref<string | null>(null)
 
   async function load(): Promise<void> {
+    await whenSessionSettled()
     try {
       ;[album.value, ratings.value, top10Count.value, tierPoints.value] = await Promise.all([
         fetchAlbum(albumId),

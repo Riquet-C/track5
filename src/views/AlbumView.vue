@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import OnboardingSheet from '../components/OnboardingSheet.vue'
+import SkeletonList from '../components/SkeletonList.vue'
 import TopTenBracelet from '../components/TopTenBracelet.vue'
 import TrackRow from '../components/TrackRow.vue'
 import { useAlbumRatings } from '../composables/useAlbumRatings'
@@ -91,9 +92,22 @@ onBeforeUnmount(player.stop)
           </button>
         </div>
       </template>
+      <div v-else-if="!loadError" class="album-top" role="status" aria-label="Chargement de l'album">
+        <div class="album-header" aria-hidden="true">
+          <span class="skeleton cover-skeleton" />
+          <div class="album-summary">
+            <span class="skeleton" style="width: 11rem; height: 2.25rem" />
+            <span class="skeleton" style="width: 8rem; height: 0.9rem" />
+            <span class="skeleton" style="width: 13rem; height: 0.9rem" />
+          </div>
+        </div>
+        <span class="skeleton progress" style="height: 1.6rem" aria-hidden="true" />
+        <span class="skeleton album-bracelet" style="height: 5.5rem; border-radius: var(--radius-card)" aria-hidden="true" />
+      </div>
     </div>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
+    <SkeletonList v-else-if="!album" :count="8" :has-cover="false" label="Chargement des chansons" />
 
     <template v-else-if="album">
       <div aria-live="polite">
@@ -216,6 +230,13 @@ h1 {
   color: var(--muted);
 }
 
+.cover-skeleton {
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 1;
+  border-radius: 0.6rem;
+}
+
 .ticks {
   display: flex;
   gap: 3px;
@@ -289,7 +310,8 @@ h1 {
     gap: 1.75rem;
   }
 
-  .album-header img {
+  .album-header img,
+  .cover-skeleton {
     width: 12.5rem;
     border-radius: 1rem;
   }

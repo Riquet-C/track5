@@ -9,7 +9,8 @@ const TREIZE_PODCAST_URL = 'https://podcasts.apple.com/fr/podcast/id1773287739'
 const PERCENT = 100
 
 const appName = import.meta.env.VITE_APP_NAME
-const { albums, top10Count, totals, nextAlbum, loadError, load } = useHomeProgress()
+const { albums, top10Count, totals, nextAlbum, isLoaded, loadError, load } = useHomeProgress()
+const SKELETON_TILE_COUNT = 8
 
 const ratedPercent = computed(() => (totals.value.tracks === 0 ? 0 : (totals.value.rated / totals.value.tracks) * PERCENT))
 const nextAlbumLabel = computed(() => {
@@ -32,7 +33,13 @@ onMounted(load)
         <p class="pitch">Le classement des auditeurs de Treize. Note chaque chanson, album par album.</p>
       </div>
 
-      <div v-if="albums.length > 0" class="progress-card card">
+      <div v-if="!isLoaded && !loadError" class="progress-card card" role="status" aria-label="Chargement de ta progression">
+        <span class="skeleton" style="width: 60%; height: 1.5rem" />
+        <span class="skeleton" style="height: 0.4rem" />
+        <span class="skeleton" style="height: 1.25rem" />
+        <span class="skeleton" style="height: 3.5rem; border-radius: 999px" />
+      </div>
+      <div v-else-if="albums.length > 0" class="progress-card card">
         <p class="progress-header">
           <span><strong class="rated-count">{{ totals.rated }}</strong> / {{ totals.tracks }} chansons notées</span>
           <span class="muted">{{ totals.done }} albums finis</span>
@@ -55,9 +62,16 @@ onMounted(load)
     <section v-else aria-labelledby="albums-heading">
       <div class="section-header">
         <h2 id="albums-heading">Albums</h2>
-        <p class="muted">{{ totals.done }} finis · {{ totals.inProgress }} en cours · {{ totals.new }} à découvrir</p>
+        <p v-if="isLoaded" class="muted">{{ totals.done }} finis · {{ totals.inProgress }} en cours · {{ totals.new }} à découvrir</p>
       </div>
-      <ul class="album-grid">
+      <ul v-if="!isLoaded" class="album-grid" role="status" aria-label="Chargement des albums">
+        <li v-for="index in SKELETON_TILE_COUNT" :key="index" class="tile-skeleton" aria-hidden="true">
+          <span class="skeleton" style="aspect-ratio: 1; border-radius: 0.75rem" />
+          <span class="skeleton" style="width: 70%; height: 1rem" />
+          <span class="skeleton" style="height: 0.3rem" />
+        </li>
+      </ul>
+      <ul v-else class="album-grid">
         <li v-for="album in albums" :key="album.albumId">
           <AlbumTile :album="album" />
         </li>
@@ -194,6 +208,11 @@ onMounted(load)
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.tile-skeleton {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .credit {

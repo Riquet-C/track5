@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { AlbumProgress } from '../composables/useHomeProgress'
 import { formatShortScore } from '../lib/format'
 
 const props = defineProps<{ album: AlbumProgress }>()
 
 const PERCENT = 100
+
+const isCoverLoaded = ref(false)
 
 const badge = computed(() => {
   if (props.album.status === 'done' && props.album.score !== null) {
@@ -26,7 +28,15 @@ const progressPercent = computed(() => (props.album.ratedCount / props.album.tra
 <template>
   <RouterLink :to="{ name: 'album', params: { albumId: album.albumId } }" class="album-tile" :class="`is-${album.status}`">
     <span class="cover">
-      <img :src="album.coverUrl" alt="" width="300" height="300" loading="lazy" />
+      <img
+        :src="album.coverUrl"
+        alt=""
+        width="300"
+        height="300"
+        loading="lazy"
+        :class="{ 'is-loaded': isCoverLoaded }"
+        @load="isCoverLoaded = true"
+      />
       <span class="badge">{{ badge }}</span>
     </span>
     <span class="title">{{ album.title }}</span>
@@ -45,14 +55,22 @@ const progressPercent = computed(() => (props.album.ratedCount / props.album.tra
 .cover {
   position: relative;
   display: block;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 6%);
 }
 
 .cover img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   border-radius: 0.75rem;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  opacity: 0;
+  transition: opacity 250ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.cover img.is-loaded {
+  opacity: 1;
 }
 
 .album-tile:hover .cover img {

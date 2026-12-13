@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import type { SongSummary } from '../components/SongListItem.vue'
-import { requireUserId } from '../lib/session'
+import { requireUserId, whenSessionSettled } from '../lib/session'
 import { supabase } from '../lib/supabase'
 
 export interface ChallengeSong extends SongSummary {
@@ -91,6 +91,7 @@ export function useChallenge(slug: string) {
 
   // The community ranking is loaded upfront for its voter count, but only shown once the user saved.
   async function load(): Promise<void> {
+    await whenSessionSettled()
     try {
       const { details, songs } = await fetchChallenge(slug)
       savedRanks.value = await fetchMyRanks(details.id)

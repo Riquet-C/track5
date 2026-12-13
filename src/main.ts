@@ -4,7 +4,7 @@ import App from './App.vue'
 import { requireUserId } from './lib/session'
 import { router } from './router'
 
-// The app still opens without a session: browsing works, and rating retries the sign-in.
-await requireUserId().catch(() => undefined)
+// Sign-in starts right away but does not hold the first paint; pages wait for it themselves.
+void requireUserId().catch(() => undefined)
 
 createApp(App).use(router).mount('#app')

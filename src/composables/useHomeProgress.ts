@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { whenSessionSettled } from '../lib/session'
 import { supabase } from '../lib/supabase'
 
 export type AlbumStatus = 'done' | 'in-progress' | 'new'
@@ -66,14 +67,17 @@ export function useHomeProgress() {
   const top10Count = ref(0)
   const lastRatedAlbumId = ref<number | null>(null)
   const loadError = ref<string | null>(null)
+  const isLoaded = ref(false)
 
   async function load(): Promise<void> {
+    await whenSessionSettled()
     try {
       ;[albums.value, top10Count.value, lastRatedAlbumId.value] = await Promise.all([
         fetchAlbumProgress(),
         fetchTop10Count(),
         fetchLastRatedAlbumId(),
       ])
+      isLoaded.value = true
     } catch {
       loadError.value = 'Les albums ne se chargent pas. Vérifie ta connexion et recharge la page.'
     }
@@ -93,5 +97,5 @@ export function useHomeProgress() {
     return unfinished.find((album) => album.albumId === lastRatedAlbumId.value) ?? unfinished[0] ?? null
   })
 
-  return { albums, top10Count, totals, nextAlbum, loadError, load }
+  return { albums, top10Count, totals, nextAlbum, isLoaded, loadError, load }
 }

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import RankedAlbumList from '../components/RankedAlbumList.vue'
+import SkeletonList from '../components/SkeletonList.vue'
 import SongListItem from '../components/SongListItem.vue'
 import SubTabs, { type SubTab } from '../components/SubTabs.vue'
 import { useGlobalRanking } from '../composables/useGlobalRanking'
@@ -40,6 +41,7 @@ const currentTab = computed<GlobalTab>({
     <h1>Classement général</h1>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
+    <SkeletonList v-else-if="!isLoaded" :count="8" label="Chargement du classement général" />
 
     <template v-else-if="isLoaded">
       <p class="intro">Établi à partir des notes de {{ formatFanCount(voterCount) }}.</p>
