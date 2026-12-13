@@ -1,0 +1,59 @@
+import { isAuthApiError } from '@supabase/supabase-js'
+import { ref } from 'vue'
+import { supabase } from './supabase'
+
+// Only these answers mean the stored session is gone for good (database reset, deleted user).
+const DEAD_SESSION_CODES = new Set(['user_not_found', 'session_not_found', 'bad_jwt'])
+
+export const currentUserId = ref<string | null>(null)
+export const hasSessionError = ref(false)
+
+let pendingSignIn: Promise<string> | null = null
+
+async function signInAnonymously(): Promise<string> {
+  const { data, error } = await supabase.auth.signInAnonymously()
+  if (error || !data.user) {
+    throw error ?? new Error('Anonymous sign-in returned no user')
+  }
+  return data.user.id
+}
+
+async function resolveUserId(): Promise<string> {
+  const { data: stored } = await supabase.auth.getSession()
+  if (!stored.session) {
+    return signInAnonymously()
+  }
+
+  const { data, error } = await supabase.auth.getUser()
+  if (data.user) {
+    return data.user.id
+  }
+  const isDeadSession = isAuthApiError(error) && DEAD_SESSION_CODES.has(error.code ?? '')
+  if (!isDeadSession) {
+    // A network failure must not replace the session: that would orphan the user's ratings.
+    return stored.session.user.id
+  }
+  await supabase.auth.signOut({ scope: 'local' })
+  return signInAnonymously()
+}
+
+// Concurrent callers share one attempt, so a burst of clicks cannot create several anonymous users.
+export function requireUserId(): Promise<string> {
+  if (currentUserId.value) {
+    return Promise.resolve(currentUserId.value)
+  }
+  pendingSignIn ??= resolveUserId()
+    .then((userId) => {
+      currentUserId.value = userId
+      hasSessionError.value = false
+      return userId
+    })
+    .catch((error: unknown) => {
+      hasSessionError.value = true
+      throw error
+    })
+    .finally(() => {
+      pendingSignIn = null
+    })
+  return pendingSignIn
+}

@@ -1,9 +1,10 @@
 import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
-import { ensureSession, USER_ID_KEY } from './lib/supabase'
+import { requireUserId } from './lib/session'
 import { router } from './router'
 
-const userId = await ensureSession()
+// The app still opens without a session: browsing works, and rating retries the sign-in.
+await requireUserId().catch(() => undefined)
 
-createApp(App).provide(USER_ID_KEY, userId).use(router).mount('#app')
+createApp(App).use(router).mount('#app')

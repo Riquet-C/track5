@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import type { SongSummary } from '../components/SongListItem.vue'
+import { requireUserId } from '../lib/session'
 import { supabase } from '../lib/supabase'
 
 export interface ChallengeSong extends SongSummary {
@@ -114,6 +115,12 @@ export function useChallenge(slug: string) {
     }
     isSaving.value = true
     saveError.value = null
+    const userId = await requireUserId().catch(() => null)
+    if (!userId) {
+      saveError.value = "Impossible de créer ta session pour l'instant. Réessaie dans quelques minutes."
+      isSaving.value = false
+      return
+    }
     const trackIds = orderedSongs.value.map((song) => song.trackId)
     const { error } = await supabase.rpc('save_challenge_ranking', {
       target_challenge_id: challenge.value.id,

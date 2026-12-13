@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import SessionBanner from './components/SessionBanner.vue'
 
 const NAV_LINKS = [
   { name: 'home', label: 'Albums', icon: 'grid' },
@@ -22,6 +23,7 @@ const isHome = computed(() => route.name === 'home')
 </script>
 
 <template>
+  <SessionBanner />
   <header class="top-bar">
     <RouterLink v-if="!isHome" :to="{ name: 'home' }" class="logo">{{ appName }}</RouterLink>
     <nav class="main-nav" aria-label="Navigation principale">

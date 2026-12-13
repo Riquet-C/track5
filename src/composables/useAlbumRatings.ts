@@ -1,5 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { computed, ref } from 'vue'
+import { requireUserId } from '../lib/session'
 import { supabase, type RatingTier } from '../lib/supabase'
 
 export interface Track {
@@ -32,6 +33,8 @@ function unwrap<T>({ data, error }: { data: T | null; error: PostgrestError | nu
   }
   return data
 }
+
+const NO_SESSION_MESSAGE = "Impossible de créer ta session pour l'instant. Réessaie dans quelques minutes."
 
 function saveErrorMessage(error: PostgrestError): string {
   if (error.code === CHECK_VIOLATION_CODE) {
@@ -81,7 +84,7 @@ function persistRating(userId: string, trackId: number, tier: RatingTier | null)
 
 // Ratings are updated optimistically and rolled back if the database refuses them.
 // Ceiling: rapid clicks on one track are not serialized; add a per-track queue if that shows up.
-export function useAlbumRatings(albumId: number, userId: string) {
+export function useAlbumRatings(albumId: number) {
   const album = ref<AlbumWithTracks | null>(null)
   const ratings = ref<TierByTrackId>({})
   const top10Count = ref(0)
@@ -124,6 +127,11 @@ export function useAlbumRatings(albumId: number, userId: string) {
     }
 
     saveError.value = null
+    const userId = await requireUserId().catch(() => null)
+    if (!userId) {
+      saveError.value = NO_SESSION_MESSAGE
+      return
+    }
     applyLocally(trackId, tier)
     const { error } = await persistRating(userId, trackId, tier)
     if (error) {

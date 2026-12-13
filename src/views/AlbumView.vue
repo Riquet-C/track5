@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import OnboardingSheet from '../components/OnboardingSheet.vue'
 import TopTenBracelet from '../components/TopTenBracelet.vue'
 import TrackRow from '../components/TrackRow.vue'
@@ -7,16 +7,14 @@ import { useAlbumRatings } from '../composables/useAlbumRatings'
 import { useMediaQuery } from '../composables/useMediaQuery'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
 import { formatScore } from '../lib/format'
-import { USER_ID_KEY } from '../lib/supabase'
 import { TIER_OPTIONS, TOP10_LIMIT, tierOption } from '../lib/tiers'
 
 type TrackFilter = 'all' | 'todo'
 
 const props = defineProps<{ albumId: string }>()
 
-const userId = inject(USER_ID_KEY)!
 const { album, ratings, top10Count, tierPoints, loadError, saveError, ratedCount, albumScore, load, rate } =
-  useAlbumRatings(Number(props.albumId), userId)
+  useAlbumRatings(Number(props.albumId))
 const player = usePreviewPlayer()
 const isWide = useMediaQuery('(min-width: 52rem)')
 const onboarding = ref<InstanceType<typeof OnboardingSheet> | null>(null)
