@@ -1,6 +1,7 @@
 import { isAuthApiError } from '@supabase/supabase-js'
 import { ref } from 'vue'
 import { supabase } from './supabase'
+import { getCaptchaToken } from './turnstile'
 
 // Only these answers mean the stored session is gone for good (database reset, deleted user).
 const DEAD_SESSION_CODES = new Set(['user_not_found', 'session_not_found', 'bad_jwt'])
@@ -11,7 +12,8 @@ export const hasSessionError = ref(false)
 let pendingSignIn: Promise<string> | null = null
 
 async function signInAnonymously(): Promise<string> {
-  const { data, error } = await supabase.auth.signInAnonymously()
+  const captchaToken = await getCaptchaToken()
+  const { data, error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
   if (error || !data.user) {
     throw error ?? new Error('Anonymous sign-in returned no user')
   }

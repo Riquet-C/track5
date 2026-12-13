@@ -243,12 +243,14 @@
       "web3": 30
     },
 
-    // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // Cloudflare Turnstile guards anonymous sign-ins against scripted session creation.
+    // Locally this is Cloudflare's public test secret, which always passes. Production overrides
+    // it with the real secret from the TURNSTILE_SECRET_KEY environment variable at config push.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "1x0000000000000000000000000000000AA"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
