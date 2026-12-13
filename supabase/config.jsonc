@@ -509,8 +509,14 @@
           "enabled": true,
           "provider": "turnstile",
           "secret": "env(TURNSTILE_SECRET_KEY)"
-        }
-      }
+        },
+        // Hosted defaults kept as they are: the local values below the remotes block are for development only.
+        "email": { "enable_confirmations": true, "max_frequency": "1m0s", "otp_length": 8 },
+        "sms": { "enable_confirmations": true },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+      },
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
     }
   },
   "functions": {
