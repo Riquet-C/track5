@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import AlbumTile from '../components/AlbumTile.vue'
+import InstallButton from '../components/InstallButton.vue'
 import TopTenBracelet from '../components/TopTenBracelet.vue'
 import { useHomeProgress } from '../composables/useHomeProgress'
 import { TOP10_LIMIT } from '../lib/tiers'
@@ -31,6 +32,7 @@ onMounted(load)
       <div>
         <h1 class="neon-title">{{ appName }}</h1>
         <p class="pitch">Le classement des auditeurs de Treize. Note chaque chanson, album par album.</p>
+        <InstallButton class="install" />
       </div>
 
       <div v-if="!isLoaded && !loadError" class="progress-card card" role="status" aria-label="Chargement de ta progression">
@@ -107,6 +109,10 @@ onMounted(load)
   margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: 1.0625rem;
+}
+
+.install {
+  margin-top: 1rem;
 }
 
 .progress-card {

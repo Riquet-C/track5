@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         pwaAssets: { config: true, overrideManifestIcons: true },
         manifest: {
+          id: '/',
           name: appName,
           short_name: appName,
           description: 'Classe les albums de Taylor, morceau par morceau.',
