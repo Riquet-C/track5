@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import RankedAlbumList from '../components/RankedAlbumList.vue'
 import SongListItem from '../components/SongListItem.vue'
+import SubTabs, { type SubTab } from '../components/SubTabs.vue'
 import { useGlobalRanking } from '../composables/useGlobalRanking'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
 import { formatFanCount } from '../lib/format'
@@ -14,6 +16,23 @@ const player = usePreviewPlayer()
 
 onMounted(load)
 onBeforeUnmount(player.stop)
+
+type GlobalTab = 'albums' | 'top10' | 'skip'
+
+const TABS: SubTab<GlobalTab>[] = [
+  { id: 'albums', label: 'Albums' },
+  { id: 'top10', label: 'TOP 10' },
+  { id: 'skip', label: 'Les plus skippées' },
+]
+const DEFAULT_TAB: GlobalTab = 'albums'
+
+// The tab lives in the URL so it can be shared and survives the back button.
+const route = useRoute()
+const router = useRouter()
+const currentTab = computed<GlobalTab>({
+  get: () => TABS.find((tab) => tab.id === route.query.onglet)?.id ?? DEFAULT_TAB,
+  set: (tab) => void router.replace({ query: { ...route.query, onglet: tab === DEFAULT_TAB ? undefined : tab } }),
+})
 </script>
 
 <template>
@@ -24,10 +43,11 @@ onBeforeUnmount(player.stop)
 
     <template v-else-if="isLoaded">
       <p class="intro">Établi à partir des notes de {{ formatFanCount(voterCount) }}.</p>
+      <SubTabs v-model="currentTab" :tabs="TABS" label="Classements de la commu" id-prefix="global" />
       <p v-if="player.playbackError.value" class="error" aria-live="polite">{{ player.playbackError.value }}</p>
 
-      <section aria-labelledby="albums-heading">
-        <h2 id="albums-heading">Les albums</h2>
+      <section v-if="currentTab === 'albums'" id="global-panel-albums" role="tabpanel" aria-labelledby="global-tab-albums" class="panel">
+        <p class="panel-intro">Les albums classés par note moyenne de la commu.</p>
         <RankedAlbumList v-if="albums.length > 0" :albums="albums" />
         <p class="hint">
           Un album apparaît ici quand au moins {{ MIN_FULL_RATINGS_PER_ALBUM }} personnes l'ont noté en entier. Sa note
@@ -35,19 +55,31 @@ onBeforeUnmount(player.stop)
         </p>
       </section>
 
-      <section aria-labelledby="top10-heading">
-        <h2 id="top10-heading">Les chansons les plus mises en TOP 10</h2>
-        <ul v-if="top10Songs.length > 0" class="plain-list">
-          <SongListItem v-for="song in top10Songs" :key="song.trackId" :song="song" :detail="formatFanCount(song.voteCount)" />
-        </ul>
+      <section v-else-if="currentTab === 'top10'" id="global-panel-top10" role="tabpanel" aria-labelledby="global-tab-top10" class="panel">
+        <p class="panel-intro">Les chansons que la commu met le plus souvent dans son TOP 10.</p>
+        <ol v-if="top10Songs.length > 0" class="plain-list">
+          <SongListItem
+            v-for="(song, index) in top10Songs"
+            :key="song.trackId"
+            :song="song"
+            :rank="index + 1"
+            :detail="formatFanCount(song.voteCount)"
+          />
+        </ol>
         <p v-else class="hint">Personne n'a encore choisi son TOP 10.</p>
       </section>
 
-      <section aria-labelledby="skip-heading">
-        <h2 id="skip-heading">Les chansons les plus skippées</h2>
-        <ul v-if="skippedSongs.length > 0" class="plain-list">
-          <SongListItem v-for="song in skippedSongs" :key="song.trackId" :song="song" :detail="formatFanCount(song.voteCount)" />
-        </ul>
+      <section v-else id="global-panel-skip" role="tabpanel" aria-labelledby="global-tab-skip" class="panel">
+        <p class="panel-intro">Les chansons que la commu zappe le plus souvent.</p>
+        <ol v-if="skippedSongs.length > 0" class="plain-list">
+          <SongListItem
+            v-for="(song, index) in skippedSongs"
+            :key="song.trackId"
+            :song="song"
+            :rank="index + 1"
+            :detail="formatFanCount(song.voteCount)"
+          />
+        </ol>
         <p v-else class="hint">Aucune chanson skippée pour l'instant.</p>
       </section>
     </template>
@@ -60,11 +92,16 @@ h1 {
 }
 
 .intro {
-  margin: 0.5rem 0 2.5rem;
+  margin: 0.5rem 0 1.25rem;
   color: var(--muted);
 }
 
-section + section {
-  margin-top: 3rem;
+.panel {
+  margin-top: 1.5rem;
+}
+
+.panel-intro {
+  margin: 0;
+  color: var(--muted);
 }
 </style>
