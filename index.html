@@ -7,7 +7,8 @@
     <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME%" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/logo.svg" sizes="any" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <!-- The version query makes iOS fetch the icon again instead of reusing a failed earlier attempt. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png?v=2" />
     <title>%VITE_APP_NAME%</title>
   </head>
   <body>
