@@ -71,10 +71,11 @@ onMounted(load)
           <span class="skeleton" style="aspect-ratio: 1; border-radius: 0.75rem" />
           <span class="skeleton" style="width: 70%; height: 1rem" />
           <span class="skeleton" style="height: 0.3rem" />
+          <span class="skeleton" style="width: 45%; height: 0.8rem" />
         </li>
       </ul>
       <ul v-else class="album-grid">
-        <li v-for="album in albums" :key="album.albumId">
+        <li v-for="album in albums" :key="album.albumId" class="tile-cell">
           <AlbumTile :album="album" />
         </li>
       </ul>
@@ -210,15 +211,22 @@ onMounted(load)
 .album-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 1.75rem 1rem;
+  gap: 0.5rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The grid's row gap is the spacing inside a tile; the meta line's padding separates rows of tiles. */
+.tile-cell,
 .tile-skeleton {
   display: grid;
-  gap: 0.5rem;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.tile-skeleton > :last-child {
+  margin-bottom: 1.25rem;
 }
 
 .credit {
@@ -240,7 +248,7 @@ onMounted(load)
 
   .album-grid {
     grid-template-columns: repeat(4, 1fr);
-    gap: 2rem 1.5rem;
+    gap: 0.5rem 1.5rem;
   }
 }
 </style>

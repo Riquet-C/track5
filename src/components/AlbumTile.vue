@@ -46,9 +46,11 @@ const progressPercent = computed(() => (props.album.ratedCount / props.album.tra
 </template>
 
 <style scoped>
+/* Shares the grid rows of its line of tiles, so covers, titles and progress bars line up. */
 .album-tile {
   display: grid;
-  gap: 0.5rem;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
   text-decoration: none;
 }
 
@@ -103,6 +105,7 @@ const progressPercent = computed(() => (props.album.ratedCount / props.album.tra
 }
 
 .title {
+  align-self: start;
   font-family: var(--display);
   font-size: 1rem;
   font-weight: 600;
@@ -128,6 +131,7 @@ const progressPercent = computed(() => (props.album.ratedCount / props.album.tra
 }
 
 .meta {
+  padding-bottom: 1.25rem;
   color: var(--muted);
   font-size: 0.8125rem;
 }
