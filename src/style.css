@@ -59,7 +59,24 @@ a {
 .page {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 2rem var(--page-gutter) 5rem;
+  padding: 2rem var(--page-gutter);
+}
+
+.credits {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem var(--page-gutter) 3rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.credits p {
+  margin: 0;
+}
+
+.credits a {
+  color: var(--text);
 }
 
 .error {
@@ -243,8 +260,8 @@ a {
     --bottom-nav-height: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
-  .page {
-    padding-bottom: calc(var(--bottom-nav-height) + 3rem);
+  .credits {
+    padding-bottom: calc(var(--bottom-nav-height) + 1.5rem);
   }
 }
 

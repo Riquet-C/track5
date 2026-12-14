@@ -52,6 +52,14 @@ const isHome = computed(() => route.name === 'home')
     </nav>
   </header>
   <RouterView />
+  <!-- Deezer's API terms ask for visible attribution. The official logo needs their written approval first. -->
+  <footer class="credits">
+    <p>
+      Extraits de 30 secondes et pochettes fournis par
+      <a href="https://www.deezer.com/fr/" target="_blank" rel="noopener">Deezer</a>. Application de fans, gratuite et
+      sans lien avec l'artiste ni sa maison de disques.
+    </p>
+  </footer>
 </template>
 
 <style scoped>
