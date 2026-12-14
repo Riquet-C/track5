@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { hasSessionError, requireUserId } from '../lib/session'
+import { captchaErrorCode, hasSessionError, requireUserId } from '../lib/session'
 
 const isRetrying = ref(false)
 
@@ -13,7 +13,13 @@ async function retry(): Promise<void> {
 
 <template>
   <div v-if="hasSessionError" class="session-banner" role="status">
-    <p>Ta session n'a pas pu être créée. Tu peux parcourir l'app, mais tes notes ne seront pas enregistrées pour l'instant.</p>
+    <div class="session-message">
+      <p>Ta session n'a pas pu être créée. Tu peux parcourir l'app, mais tes notes ne seront pas enregistrées pour l'instant.</p>
+      <p v-if="captchaErrorCode" class="captcha-hint">
+        La vérification anti-robot n'a pas abouti. Sur Brave, désactive les Shields pour ce site (icône du lion). Sinon,
+        coupe ton bloqueur de pub ou ton VPN, puis réessaie. Code : {{ captchaErrorCode }}
+      </p>
+    </div>
     <button type="button" class="outline-button" :disabled="isRetrying" @click="retry">Réessayer</button>
   </div>
 </template>
@@ -30,8 +36,18 @@ async function retry(): Promise<void> {
   background: var(--surface-raised);
 }
 
+.session-message {
+  display: grid;
+  gap: 0.35rem;
+}
+
 .session-banner p {
   margin: 0;
   font-size: 0.9375rem;
+}
+
+.session-banner .captcha-hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 </style>

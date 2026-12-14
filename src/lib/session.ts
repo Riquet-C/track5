@@ -1,13 +1,15 @@
 import { isAuthApiError } from '@supabase/supabase-js'
 import { ref } from 'vue'
 import { supabase } from './supabase'
-import { getCaptchaToken } from './turnstile'
+import { CaptchaError, getCaptchaToken } from './turnstile'
 
 // Only these answers mean the stored session is gone for good (database reset, deleted user).
 const DEAD_SESSION_CODES = new Set(['user_not_found', 'session_not_found', 'bad_jwt'])
 
 export const currentUserId = ref<string | null>(null)
 export const hasSessionError = ref(false)
+// Set when the anti-bot check failed on the device: usually a blocker (Brave Shields, ad blocker) or a VPN.
+export const captchaErrorCode = ref<string | null>(null)
 
 let pendingSignIn: Promise<string> | null = null
 
@@ -48,10 +50,12 @@ export function requireUserId(): Promise<string> {
     .then((userId) => {
       currentUserId.value = userId
       hasSessionError.value = false
+      captchaErrorCode.value = null
       return userId
     })
     .catch((error: unknown) => {
       hasSessionError.value = true
+      captchaErrorCode.value = error instanceof CaptchaError ? error.code : null
       throw error
     })
     .finally(() => {

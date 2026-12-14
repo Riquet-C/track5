@@ -22,6 +22,16 @@ declare global {
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
+// Carries a short code shown to the visitor, so a support message tells us why the check failed.
+export class CaptchaError extends Error {
+  readonly code: string
+
+  constructor(code: string) {
+    super(`Turnstile failed: ${code}`)
+    this.code = code
+  }
+}
+
 let scriptLoading: Promise<TurnstileApi> | null = null
 
 function loadTurnstile(): Promise<TurnstileApi> {
@@ -29,10 +39,10 @@ function loadTurnstile(): Promise<TurnstileApi> {
     const script = document.createElement('script')
     script.src = SCRIPT_URL
     script.async = true
-    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile did not load')))
+    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new CaptchaError('no-api')))
     script.onerror = () => {
       scriptLoading = null
-      reject(new Error('Turnstile script failed to load'))
+      reject(new CaptchaError('script-blocked'))
     }
     document.head.append(script)
   })
@@ -53,7 +63,7 @@ export async function getCaptchaToken(): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
       cleanUp()
-      reject(new Error('Turnstile did not answer in time'))
+      reject(new CaptchaError('no-answer'))
     }, CHALLENGE_TIMEOUT_MS)
     const cleanUp = () => {
       clearTimeout(timeoutId)
@@ -68,11 +78,11 @@ export async function getCaptchaToken(): Promise<string | undefined> {
       },
       'error-callback': (errorCode) => {
         cleanUp()
-        reject(new Error(`Turnstile failed: ${errorCode}`))
+        reject(new CaptchaError(errorCode))
       },
       'timeout-callback': () => {
         cleanUp()
-        reject(new Error('Turnstile timed out'))
+        reject(new CaptchaError('timeout'))
       },
     })
   })
