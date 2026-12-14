@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import ChallengeCommunityPanel from '../components/ChallengeCommunityPanel.vue'
 import RankedAlbumList from '../components/RankedAlbumList.vue'
 import SkeletonList from '../components/SkeletonList.vue'
 import SongListItem from '../components/SongListItem.vue'
 import SubTabs, { type SubTab } from '../components/SubTabs.vue'
+import { useChallenges } from '../composables/useChallenges'
 import { useGlobalRanking } from '../composables/useGlobalRanking'
 import { usePreviewPlayer } from '../composables/usePreviewPlayer'
 import { formatFanCount } from '../lib/format'
@@ -13,25 +15,37 @@ import { formatFanCount } from '../lib/format'
 const MIN_FULL_RATINGS_PER_ALBUM = 3
 
 const { albums, top10Songs, skippedSongs, voterCount, isLoaded, loadError, load } = useGlobalRanking()
+const challengeList = useChallenges()
 const player = usePreviewPlayer()
 
-onMounted(load)
+onMounted(() => Promise.all([load(), challengeList.load()]))
 onBeforeUnmount(player.stop)
 
-type GlobalTab = 'albums' | 'top10' | 'skip'
-
-const TABS: SubTab<GlobalTab>[] = [
+const RATING_TABS: SubTab<string>[] = [
   { id: 'albums', label: 'Albums' },
   { id: 'top10', label: 'TOP 10' },
   { id: 'skip', label: 'Les plus skippées' },
 ]
-const DEFAULT_TAB: GlobalTab = 'albums'
+const DEFAULT_TAB = 'albums'
+
+// Challenge tabs use the challenge slug as id, so ?onglet=pistes-5 opens that challenge.
+const tabs = computed<SubTab<string>[]>(() => [
+  ...RATING_TABS,
+  ...challengeList.challenges.value.map((challenge) => ({ id: challenge.slug, label: challenge.title })),
+])
+const currentChallenge = computed(() =>
+  challengeList.challenges.value.find((challenge) => challenge.slug === currentTab.value),
+)
+// A failed challenge list only drops its tabs: the rating rankings still show.
+const isReady = computed(
+  () => isLoaded.value && (challengeList.isLoaded.value || challengeList.loadError.value !== null),
+)
 
 // The tab lives in the URL so it can be shared and survives the back button.
 const route = useRoute()
 const router = useRouter()
-const currentTab = computed<GlobalTab>({
-  get: () => TABS.find((tab) => tab.id === route.query.onglet)?.id ?? DEFAULT_TAB,
+const currentTab = computed<string>({
+  get: () => tabs.value.find((tab) => tab.id === route.query.onglet)?.id ?? DEFAULT_TAB,
   set: (tab) => void router.replace({ query: { ...route.query, onglet: tab === DEFAULT_TAB ? undefined : tab } }),
 })
 </script>
@@ -41,11 +55,13 @@ const currentTab = computed<GlobalTab>({
     <h1>Classement général</h1>
 
     <p v-if="loadError" role="alert" class="error">{{ loadError }}</p>
-    <SkeletonList v-else-if="!isLoaded" :count="8" label="Chargement du classement général" />
+    <SkeletonList v-else-if="!isReady" :count="8" label="Chargement du classement général" />
 
-    <template v-else-if="isLoaded">
-      <p class="intro">Établi à partir des notes de {{ formatFanCount(voterCount) }}.</p>
-      <SubTabs v-model="currentTab" :tabs="TABS" label="Classements de la commu" id-prefix="global" />
+    <template v-else>
+      <p class="intro">
+        {{ currentChallenge ? 'Les défis Treize, classés par la commu.' : `Établi à partir des notes de ${formatFanCount(voterCount)}.` }}
+      </p>
+      <SubTabs v-model="currentTab" :tabs="tabs" label="Classements de la commu" id-prefix="global" />
       <p v-if="player.playbackError.value" class="error" aria-live="polite">{{ player.playbackError.value }}</p>
 
       <section v-if="currentTab === 'albums'" id="global-panel-albums" role="tabpanel" aria-labelledby="global-tab-albums" class="panel">
@@ -71,7 +87,7 @@ const currentTab = computed<GlobalTab>({
         <p v-else class="hint">Personne n'a encore choisi son TOP 10.</p>
       </section>
 
-      <section v-else id="global-panel-skip" role="tabpanel" aria-labelledby="global-tab-skip" class="panel">
+      <section v-else-if="currentTab === 'skip'" id="global-panel-skip" role="tabpanel" aria-labelledby="global-tab-skip" class="panel">
         <p class="panel-intro">Les chansons que la commu zappe le plus souvent.</p>
         <ol v-if="skippedSongs.length > 0" class="plain-list">
           <SongListItem
@@ -83,6 +99,17 @@ const currentTab = computed<GlobalTab>({
           />
         </ol>
         <p v-else class="hint">Aucune chanson skippée pour l'instant.</p>
+      </section>
+
+      <section
+        v-else-if="currentChallenge"
+        :id="`global-panel-${currentChallenge.slug}`"
+        :key="currentChallenge.slug"
+        role="tabpanel"
+        :aria-labelledby="`global-tab-${currentChallenge.slug}`"
+        class="panel"
+      >
+        <ChallengeCommunityPanel :slug="currentChallenge.slug" :description="currentChallenge.description" />
       </section>
     </template>
   </main>

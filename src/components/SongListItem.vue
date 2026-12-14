@@ -84,7 +84,9 @@ img {
 
 .song-detail {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
+  /* Keeps the line breaks a detail carries, never wraps elsewhere. */
+  white-space: pre;
 }
 
 .play-button {
