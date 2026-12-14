@@ -504,9 +504,11 @@
       "auth": {
         "site_url": "https://track5.treizepodcast.workers.dev",
         "additional_redirect_urls": ["https://track5.treizepodcast.workers.dev"],
-        // Read from supabase/.env.production.local (git-ignored) when SUPABASE_ENV=production.
+        // Off: the invisible Turnstile check never answered on some phones, locking those fans out.
+        // Turn it back on (and set VITE_TURNSTILE_SITE_KEY in the Cloudflare build) if fake sessions show up.
+        // The secret is read from supabase/.env.production.local (git-ignored) when SUPABASE_ENV=production.
         "captcha": {
-          "enabled": true,
+          "enabled": false,
           "provider": "turnstile",
           "secret": "env(TURNSTILE_SECRET_KEY)"
         },
